@@ -29,14 +29,18 @@ Accepted Chrome's one-time microphone permission and observed real browser recog
 
 This establishes physical microphone access, actual interim/final speech recognition, reference resolution, safe unsupported-language handling and speech-to-SDK scene actions. It does not establish accuracy across speakers, languages, noisy environments or all commands. Recognition used the local intent engine after transcription, not Claude. No audio recording or webcam image was retained.
 
-## Live Claude: blocked by missing credential
+## Live cloud interpreter: OpenAI (credential pending)
 
-The running API health endpoint reports `claudeConfigured: false`. The backend environment file does not exist, and the current process has no Anthropic key. No live provider result is claimed.
+The cloud integration was switched from Anthropic to OpenAI at the owner's request. The default model is configurable through `OPENAI_MODEL` and currently defaults to `gpt-5.4-mini`. The official SDK sends structured Responses API requests with server-side credentials and `store=False`.
 
-`scripts/verify-live-claude.mjs` is an explicit live integration check. It calls the actual backend without accepting local fallback, validates the returned Claude intent, executes it through the built SDK and asserts the resulting cube color and position. It writes `docs/live-claude-result.json` only after those assertions pass. Until a key is configured and the backend restarted, it exits with a clear blocked status and makes no provider request.
+The latest saved credential check found no nonempty `OPENAI_API_KEY` in the backend environment file. No live OpenAI provider result is claimed. Physical camera and speech observations above remain actual human-device checks and used the local intent engine.
+
+`scripts/verify-live-openai.mjs` calls the actual backend without accepting local fallback, validates the returned OpenAI intent, executes it through the built SDK and asserts the resulting cube color and position. It writes `docs/live-openai-result.json` only after assertions pass. Without a configured key it exits with a clear blocked status and makes no provider request.
 
 ```sh
-# Configure ANTHROPIC_API_KEY in apps/api/.env locally; do not paste it in chat.
+# Configure OPENAI_API_KEY in apps/api/.env locally; do not paste it in chat.
 # Restart pnpm dev:api, then:
-node scripts/verify-live-claude.mjs
+node scripts/verify-live-openai.mjs
 ```
+
+OpenAI migration automated verification: 50 frontend/package tests, 16 backend tests and five browser tests passed. Backend coverage includes the installed official OpenAI SDK over mocked HTTP transport to check the exact request serialization and structured schema; browser coverage includes OpenAI success labeling and validated execution. The production build, strict TypeScript and ESLint passed. These automated provider tests use no real key and are not a live API result.

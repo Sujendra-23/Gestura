@@ -58,7 +58,7 @@ test("provider errors fall back locally and ambiguity does not mutate", async ({
   await page.goto("/");
   await page
     .getByRole("combobox", { name: "Processing mode" })
-    .selectOption("claude");
+    .selectOption("openai");
   const command = page.getByRole("textbox", { name: "Command", exact: true });
   await command.fill("create a blue cube");
   await command.press("Enter");
@@ -121,4 +121,34 @@ test("real MediaPipe worker loads and processes synthetic webcam frames", async 
   await expect(
     page.getByRole("button", { name: "Enable camera", exact: true }),
   ).toBeVisible();
+});
+test("OpenAI result is validated, executed and labeled accurately", async ({
+  page,
+}) => {
+  await page.route("**/api/interpret", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        operations: [{ type: "color", targetId: "cube-1", color: "#739bc9" }],
+        confidence: 0.95,
+        clarification: null,
+        requiresConfirmation: false,
+        engine: "openai",
+      }),
+    }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("combobox", { name: "Processing mode" })
+    .selectOption("openai");
+  const command = page.getByRole("textbox", { name: "Command", exact: true });
+  await command.fill("paint the cube the color of a clear sky");
+  await command.press("Enter");
+  await expect(page.getByText("OpenAI engine", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("1 operation completed");
+  await page.getByRole("button", { name: "Cube 01", exact: true }).click();
+  await expect(page.getByLabel("Object color", { exact: true })).toHaveValue(
+    "#739bc9",
+  );
 });

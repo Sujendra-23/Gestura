@@ -9,9 +9,9 @@ const base = process.env.GESTURA_API_URL ?? "http://127.0.0.1:8000";
 const health = await fetch(`${base}/api/health`).then((response) =>
   response.json(),
 );
-if (!health.claudeConfigured) {
+if (!health.openaiConfigured) {
   console.error(
-    "Live Claude check blocked: configure apps/api/.env and restart pnpm dev:api.",
+    "Live OpenAI check blocked: configure apps/api/.env and restart pnpm dev:api.",
   );
   process.exitCode = 2;
 } else {
@@ -39,11 +39,11 @@ if (!health.claudeConfigured) {
     );
   const intent = intentSchema.parse(await response.json());
   if (
-    intent.engine !== "claude" ||
+    intent.engine !== "openai" ||
     intent.clarification ||
     intent.requiresConfirmation
   )
-    throw new Error("Provider did not return an executable Claude plan.");
+    throw new Error("Provider did not return an executable OpenAI plan.");
   if (
     intent.operations.length !== 2 ||
     !intent.operations.every(
@@ -64,7 +64,7 @@ if (!health.claudeConfigured) {
     throw new Error("Live plan failed scene assertions.");
   const result = {
     testedAt: new Date().toISOString(),
-    test: "live-anthropic-through-fastapi-and-sdk",
+    test: "live-openai-through-fastapi-and-sdk",
     status: "passed",
     engine: intent.engine,
     durationMs: Math.round(performance.now() - started),
@@ -74,7 +74,7 @@ if (!health.claudeConfigured) {
     limitations: "One real provider request; no general reliability claim.",
   };
   await writeFile(
-    new URL("../docs/live-claude-result.json", import.meta.url),
+    new URL("../docs/live-openai-result.json", import.meta.url),
     JSON.stringify(result, null, 2) + "\n",
   );
   console.log(JSON.stringify(result, null, 2));

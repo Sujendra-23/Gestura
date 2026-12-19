@@ -38,7 +38,7 @@ export default function App() {
       "select",
     ),
     [command, setCommand] = useState(""),
-    [mode, setMode] = useState<"local" | "auto" | "claude">("auto"),
+    [mode, setMode] = useState<"local" | "auto" | "openai">("auto"),
     [busy, setBusy] = useState(false),
     [feedback, setFeedback] = useState(
       "Ready when you are. Try a command, or enable your camera.",
@@ -72,7 +72,7 @@ export default function App() {
         const intent = await interpret(text, mode);
         if (id !== requestId.current) return;
         sdk.events.emit("intentDetected", intent);
-        setEngine(intent.engine === "claude" ? "Claude" : "Local");
+        setEngine(intent.engine === "openai" ? "OpenAI" : "Local");
         if (intent.clarification) {
           setFeedback(intent.clarification);
           return;
@@ -376,7 +376,7 @@ export default function App() {
                 >
                   <option value="auto">Auto</option>
                   <option value="local">Local</option>
-                  <option value="claude">Claude</option>
+                  <option value="openai">OpenAI</option>
                 </select>
               </label>
             </form>
@@ -538,15 +538,15 @@ export default function App() {
               <>
                 <h3>Processing</h3>
                 <p>
-                  Current mode: {mode}. Auto uses the local parser first. Claude
+                  Current mode: {mode}. Auto uses the local parser first. OpenAI
                   requests go through the Python API and fall back locally when
                   unavailable.
                 </p>
                 <h3>Privacy</h3>
                 <p>
                   Camera frames stay on this device. Browser speech recognition
-                  may use your browser vendor’s service. Claude mode sends
-                  command text and scene context to Anthropic. Session history
+                  may use your browser vendor’s service. OpenAI mode sends
+                  command text and scene context to OpenAI. Session history
                   stays in memory.
                 </p>
                 <h3>

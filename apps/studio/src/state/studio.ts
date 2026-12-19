@@ -88,7 +88,7 @@ export const perform = (
   });
 export async function interpret(
   text: string,
-  mode: "local" | "auto" | "claude",
+  mode: "local" | "auto" | "openai",
   signal?: AbortSignal,
 ): Promise<Intent> {
   const local = sdk.fusion.interpret(text, scene);
@@ -108,12 +108,12 @@ export async function interpret(
     });
     if (!response.ok)
       throw new Error(
-        `Claude unavailable (${response.status}); using local parser.`,
+        `OpenAI unavailable (${response.status}); using local parser.`,
       );
     return intentSchema.parse(await response.json());
   } catch (e) {
     log("fallback", {
-      message: e instanceof Error ? e.message : "Claude unavailable",
+      message: e instanceof Error ? e.message : "OpenAI unavailable",
     });
     return local;
   }

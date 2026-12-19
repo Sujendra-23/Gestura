@@ -63,7 +63,7 @@ class Interpretation(Strict):
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     clarification: str | None = Field(max_length=500)
     requiresConfirmation: bool
-    engine: Literal['claude'] = 'claude'
+    engine: Literal['openai'] = 'openai'
 
 class Request(Strict):
     transcript: str = Field(min_length=1, max_length=2000)

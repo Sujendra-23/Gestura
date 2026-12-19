@@ -83,7 +83,7 @@ export const intentSchema = z
     confidence: z.number().min(0).max(1),
     clarification: z.string().max(500).nullable(),
     requiresConfirmation: z.boolean(),
-    engine: z.enum(["local", "claude"]),
+    engine: z.enum(["local", "openai"]),
   })
   .strict();
 export type Intent = z.infer<typeof intentSchema>;

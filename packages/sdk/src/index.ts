@@ -64,7 +64,7 @@ export interface GesturaPlugin {
 export interface GesturaOptions {
   gestures?: { enabled: boolean };
   voice?: { enabled: boolean };
-  intent?: { mode: "local" | "auto" | "claude" };
+  intent?: { mode: "local" | "auto" | "openai" };
   plugins?: GesturaPlugin[];
 }
 export class FusionEngine {

@@ -2,6 +2,10 @@
 
 Implemented in the supplied workspace on December 18, 2026. Existing environment and RocketRide files were preserved. A local Git repository was initialized. The initial implementation handoff did not publish packages, push to a remote, or deploy infrastructure. GitHub publication was subsequently requested explicitly by the owner.
 
+## OpenAI migration follow-up
+
+The owner subsequently chose OpenAI in place of Anthropic. The current backend uses the official OpenAI Python SDK and Responses API structured outputs with `store=False`, configurable `OPENAI_MODEL=gpt-5.4-mini`, and `OPENAI_API_KEY` from the ignored backend environment file. The Studio and SDK now expose `openai` mode/engine and OpenAI privacy text. Current setup is documented in README; the original implementation notes and initial test counts below describe the earlier handoff. Migration verification results are recorded in [live verification](LIVE_VERIFICATION.md).
+
 ## Delivered
 
 - Studio: React/TypeScript/Vite/Tailwind interface; real React Three Fiber scene with cube, sphere and cylinder meshes, lighting, grid, orbit and transform controls, labels, selection edges, object hierarchy, numeric properties and color inspector.
@@ -57,11 +61,11 @@ Fresh setup requires `pnpm install`, `pnpm setup:vision`, and a backend virtual 
 Optional `apps/api/.env`:
 
 ```dotenv
-ANTHROPIC_API_KEY=
-ANTHROPIC_MODEL=claude-sonnet-5-5
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5.4-mini
 ```
 
-No frontend key is used. The existing root `.env` was not read or modified. The API reports missing configuration as 503; the Studio switches to the local parser. To use Claude, supply your own key, restart the backend, select Claude mode and confirm the UI engine result. Account access/billing can still reject a configured model; the app must then fall back locally.
+No frontend key is used. The existing root `.env` was not read or modified. The API reports missing configuration as 503; the Studio switches to the local parser. To use OpenAI, supply your own key, restart the backend, select OpenAI mode and confirm the UI engine result. Account access/billing can still reject a configured model; the app must then fall back locally.
 
 ## Live verification follow-up
 
@@ -71,7 +75,7 @@ Physical camera/landmark detection, pinch selection and dragging have now been o
 
 1. Open Studio in Chrome on localhost, enable camera and grant permission. Confirm live video, 21 landmarks per detected hand and handedness labels. Test real pointing, pinch selection, dragging without an initial jump, release/open palm, and all swipe directions. Change lighting/hand distance and test camera disconnection. Disable camera and check the device indicator turns off.
 2. Start listening in a supported browser and grant microphone access. Try the README commands and compare interim/final transcripts. Stop listening; test denied permissions and an unsupported browser. Browser speech may use the vendor's network service.
-3. Configure a personal Anthropic credential and test an instruction beyond the local grammar. Verify the displayed engine is Claude, then remove the key or disconnect the service and confirm local fallback. Confirm no footage is sent.
+3. Configure a personal OpenAI API credential and test an instruction beyond the local grammar. Verify the displayed engine is OpenAI, then remove the key or disconnect the service and confirm local fallback. Confirm no footage is sent.
 
 The initial handoff had no physical-device or live-provider verification. The follow-up live camera observations are documented separately; the full controlled gesture sequence and a live Claude response still require completion. Real spoken directional commands were transcribed and executed during the follow-up. Automated fixtures do not establish human gesture accuracy.
 
