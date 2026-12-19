@@ -1,0 +1,14 @@
+{
+  "testedAt": "2026-12-19T00:31:21.194Z",
+  "test": "live-openai-through-fastapi-and-sdk",
+  "status": "passed",
+  "engine": "openai",
+  "durationMs": 2202,
+  "operationTypes": ["color", "move"],
+  "targetId": "cube-1",
+  "verified": {
+    "color": "#739bc9",
+    "position": [-3, 0.65, 0]
+  },
+  "limitations": "One real provider request; no general reliability claim."
+}

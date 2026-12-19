@@ -28,7 +28,7 @@ cd apps/api
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-The backend loads only `apps/api/.env`, never the pre-existing root `.env`. `OPENAI_MODEL` defaults to `gpt-5.4-mini`, verified against [OpenAI's model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini). Override it for a model available to your account. The API key stays on the backend. The initial verification used mocks; a live request is only recorded as passed after the explicit live check succeeds.
+The backend loads only `apps/api/.env`, never the pre-existing root `.env`. `OPENAI_MODEL` defaults to `gpt-5.4-mini`, verified against [OpenAI's model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini). Override it for a model available to your account. The API key stays on the backend. The live request and SDK execution passed; see [verification evidence](docs/LIVE_VERIFICATION.md). Automated provider tests remain mocked.
 
 ## Use the Studio
 
@@ -125,7 +125,7 @@ cd apps/api
 
 ## Limits and next steps
 
-Physical camera capture, landmark overlays, pinch recognition, selection and dragging have been manually observed with a human hand in Chrome; see [live verification](docs/LIVE_VERIFICATION.md). Real spoken directional commands have also been transcribed and executed through the SDK. Lighting tolerance, the full gesture sequence and a live OpenAI response remain unverified. Gesture confidence is a heuristic score, not calibrated probability. The primary detected hand controls selection; additional hands are visualized. SpeechRecognition is not supported consistently across browsers and is not an offline guarantee.
+Physical camera capture, landmark overlays, pinch recognition, selection and dragging have been manually observed with a human hand in Chrome; see [live verification](docs/LIVE_VERIFICATION.md). Real spoken directional commands have also been transcribed and executed through the SDK. A real OpenAI structured response has also been validated and executed through the SDK. Lighting tolerance and the full gesture sequence remain unverified. Gesture confidence is a heuristic score, not calibrated probability. The primary detected hand controls selection; additional hands are visualized. SpeechRecognition is not supported consistently across browsers and is not an offline guarantee.
 
 The local parser intentionally supports a bounded English command grammar; ambiguous references request selection. A create-and-edit compound is supported locally, while the remote interpreter is instructed not to invent newly created IDs. Commands are serialized; a second spoken command during interpretation is ignored. Undo/redo restores scene snapshots; camera dragging is grouped with its initial selection, and the console is an ephemeral event stream rather than a durable audit log.
 

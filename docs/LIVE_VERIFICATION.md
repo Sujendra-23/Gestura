@@ -29,11 +29,13 @@ Accepted Chrome's one-time microphone permission and observed real browser recog
 
 This establishes physical microphone access, actual interim/final speech recognition, reference resolution, safe unsupported-language handling and speech-to-SDK scene actions. It does not establish accuracy across speakers, languages, noisy environments or all commands. Recognition used the local intent engine after transcription, not Claude. No audio recording or webcam image was retained.
 
-## Live cloud interpreter: OpenAI (credential pending)
+## Live cloud interpreter: OpenAI — pass
 
 The cloud integration was switched from Anthropic to OpenAI at the owner's request. The default model is configurable through `OPENAI_MODEL` and currently defaults to `gpt-5.4-mini`. The official SDK sends structured Responses API requests with server-side credentials and `store=False`.
 
-The latest saved credential check found no nonempty `OPENAI_API_KEY` in the backend environment file. No live OpenAI provider result is claimed. Physical camera and speech observations above remain actual human-device checks and used the local intent engine.
+After the owner saved an OpenAI API key locally, the backend was restarted and the real integration check passed at `2026-12-19T00:31:21.194Z` (December 18 local time). The real provider returned `color` and `move` operations targeting `cube-1`; validated SDK execution set its color to `#739bc9` and its position to `[-3, 0.65, 0]`. The measured request-and-validation duration was 2,202 ms. Local fallback was not accepted by the test. See [machine-readable result](live-openai-result.json).
+
+The key remains in the ignored backend environment file and is not included in the result or Git history. This was one successful real request, not a general model-reliability benchmark. Physical camera and speech observations above remain actual human-device checks and used the local intent engine.
 
 `scripts/verify-live-openai.mjs` calls the actual backend without accepting local fallback, validates the returned OpenAI intent, executes it through the built SDK and asserts the resulting cube color and position. It writes `docs/live-openai-result.json` only after assertions pass. Without a configured key it exits with a clear blocked status and makes no provider request.
 

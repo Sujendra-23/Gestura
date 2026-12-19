@@ -4,7 +4,7 @@ Implemented in the supplied workspace on December 18, 2026. Existing environment
 
 ## OpenAI migration follow-up
 
-The owner subsequently chose OpenAI in place of Anthropic. The current backend uses the official OpenAI Python SDK and Responses API structured outputs with `store=False`, configurable `OPENAI_MODEL=gpt-5.4-mini`, and `OPENAI_API_KEY` from the ignored backend environment file. The Studio and SDK now expose `openai` mode/engine and OpenAI privacy text. Current setup is documented in README; the original implementation notes and initial test counts below describe the earlier handoff. Migration verification results are recorded in [live verification](LIVE_VERIFICATION.md).
+The owner subsequently chose OpenAI in place of Anthropic. The current backend uses the official OpenAI Python SDK and Responses API structured outputs with `store=False`, configurable `OPENAI_MODEL=gpt-5.4-mini`, and `OPENAI_API_KEY` from the ignored backend environment file. The Studio and SDK now expose `openai` mode/engine and OpenAI privacy text. Current setup is documented in README; the original implementation notes and initial test counts below describe the earlier handoff. Migration checks passed: 50 frontend/package tests, 16 backend tests, five browser tests, lint, strict TypeScript, all package builds and the Studio production build. A real OpenAI API call then returned two validated operations that executed successfully through the SDK in 2,202 ms. Evidence and limitations are recorded in [live verification](LIVE_VERIFICATION.md) and [the machine-readable result](live-openai-result.json).
 
 ## Delivered
 
@@ -69,7 +69,7 @@ No frontend key is used. The existing root `.env` was not read or modified. The 
 
 ## Live verification follow-up
 
-Physical camera/landmark detection, pinch selection and dragging have now been observed in the installed Chrome browser with an actual human hand. See [live verification evidence](LIVE_VERIFICATION.md) for timestamps, object positions and the narrower remaining checks. Real speech-to-action was subsequently observed for directional commands with interim/final transcripts and completed SDK operations. A live provider response remains blocked by the missing local API credential. The earlier automated results above remain unchanged.
+Physical camera/landmark detection, pinch selection and dragging have now been observed in the installed Chrome browser with an actual human hand. See [live verification evidence](LIVE_VERIFICATION.md) for timestamps, object positions and the narrower remaining checks. Real speech-to-action was subsequently observed for directional commands with interim/final transcripts and completed SDK operations. The subsequent OpenAI migration includes a successful real provider call and SDK execution; see the migration follow-up above. The earlier automated results above remain unchanged.
 
 ## Manual verification still required
 
@@ -77,7 +77,7 @@ Physical camera/landmark detection, pinch selection and dragging have now been o
 2. Start listening in a supported browser and grant microphone access. Try the README commands and compare interim/final transcripts. Stop listening; test denied permissions and an unsupported browser. Browser speech may use the vendor's network service.
 3. Configure a personal OpenAI API credential and test an instruction beyond the local grammar. Verify the displayed engine is OpenAI, then remove the key or disconnect the service and confirm local fallback. Confirm no footage is sent.
 
-The initial handoff had no physical-device or live-provider verification. The follow-up live camera observations are documented separately; the full controlled gesture sequence and a live Claude response still require completion. Real spoken directional commands were transcribed and executed during the follow-up. Automated fixtures do not establish human gesture accuracy.
+The initial handoff had no physical-device or live-provider verification. The follow-up live camera observations are documented separately; the full controlled gesture sequence still requires completion. Real spoken directional commands were transcribed and executed during the follow-up, and the replacement OpenAI cloud integration subsequently passed a real request. Automated fixtures do not establish human gesture accuracy.
 
 ## Remaining boundaries
 
