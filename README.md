@@ -114,7 +114,7 @@ cd apps/api
 
 ## Limits and next steps
 
-Physical hand accuracy, lighting tolerance, real spoken speech, and a live Anthropic response require user hardware/credentials and have not been manually verified. Gesture confidence is a heuristic score, not calibrated probability. The primary detected hand controls selection; additional hands are visualized. SpeechRecognition is not supported consistently across browsers and is not an offline guarantee.
+Physical camera capture, landmark overlays, pinch recognition, selection and dragging have been manually observed with a human hand in Chrome; see [live verification](docs/LIVE_VERIFICATION.md). Real spoken directional commands have also been transcribed and executed through the SDK. Lighting tolerance, the full gesture sequence and a live Anthropic response remain unverified. Gesture confidence is a heuristic score, not calibrated probability. The primary detected hand controls selection; additional hands are visualized. SpeechRecognition is not supported consistently across browsers and is not an offline guarantee.
 
 The local parser intentionally supports a bounded English command grammar; ambiguous references request selection. A create-and-edit compound is supported locally, while the remote interpreter is instructed not to invent newly created IDs. Commands are serialized; a second spoken command during interpretation is ignored. Undo/redo restores scene snapshots; camera dragging is grouped with its initial selection, and the console is an ephemeral event stream rather than a durable audit log.
 

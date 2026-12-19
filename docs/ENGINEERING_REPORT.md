@@ -8,7 +8,7 @@ Implemented in the supplied workspace on December 18, 2026. Existing environment
 - Shared editing: create/select/move/rotate/scale/color/duplicate/delete/reset, atomic compound plans, typed commands, mouse and keyboard controls, undo/redo, scene JSON export and explicit destructive confirmation.
 - Four reusable packages: core SDK, MediaPipe vision, Web Speech voice, and Three.js adapter. All build ESM and declarations; vision additionally emits a worker asset. Vanilla/custom action/custom adapter and React examples compile under root strict TypeScript.
 - Vision: official downloaded hand model, local matching WASM, worker inference, two-hand landmark overlays, primary-hand classification, palm-relative normalization, smoothing, pinch hysteresis, pose debounce, timestamped swipe detection, mirrored ray cursor, offset-preserving camera-plane drag, lost-hand handling and camera cleanup.
-- Voice: supported browser recognition, interim/final transcripts, continuous recognition setting, explicit stop, errors and typed fallback. Physical speech was not tested.
+- Voice: supported browser recognition, interim/final transcripts, continuous recognition setting, explicit stop, errors and typed fallback. Physical speech was not tested at the initial handoff; directional speech-to-action checks now pass as documented in the follow-up.
 - Intent/fusion: bounded deterministic English parser, selection/name/ordinal resolution, pronouns, compound all-or-nothing validation, expiring pointing evidence, confidence and clarification. Remote modes use the same execution boundary and report the interpreter actually used.
 - Backend: FastAPI, official asynchronous Anthropic SDK with structured Pydantic output, secret isolation, request limits, controlled timeouts/retry configuration, restricted development CORS and safe errors. No actual Anthropic call was made.
 - Developer console: bounded ephemeral SDK events and JSON, SDK example tab, docs/settings dialogs, privacy copy and WebXR capability detection.
@@ -63,13 +63,17 @@ ANTHROPIC_MODEL=claude-sonnet-5-5
 
 No frontend key is used. The existing root `.env` was not read or modified. The API reports missing configuration as 503; the Studio switches to the local parser. To use Claude, supply your own key, restart the backend, select Claude mode and confirm the UI engine result. Account access/billing can still reject a configured model; the app must then fall back locally.
 
+## Live verification follow-up
+
+Physical camera/landmark detection, pinch selection and dragging have now been observed in the installed Chrome browser with an actual human hand. See [live verification evidence](LIVE_VERIFICATION.md) for timestamps, object positions and the narrower remaining checks. Real speech-to-action was subsequently observed for directional commands with interim/final transcripts and completed SDK operations. A live provider response remains blocked by the missing local API credential. The earlier automated results above remain unchanged.
+
 ## Manual verification still required
 
 1. Open Studio in Chrome on localhost, enable camera and grant permission. Confirm live video, 21 landmarks per detected hand and handedness labels. Test real pointing, pinch selection, dragging without an initial jump, release/open palm, and all swipe directions. Change lighting/hand distance and test camera disconnection. Disable camera and check the device indicator turns off.
 2. Start listening in a supported browser and grant microphone access. Try the README commands and compare interim/final transcripts. Stop listening; test denied permissions and an unsupported browser. Browser speech may use the vendor's network service.
 3. Configure a personal Anthropic credential and test an instruction beyond the local grammar. Verify the displayed engine is Claude, then remove the key or disconnect the service and confirm local fallback. Confirm no footage is sent.
 
-These checks were not performed with physical hardware or a real provider credential. The implementation exists, but human gesture accuracy, spoken transcription and live Claude response quality are not certified by the automated results.
+The initial handoff had no physical-device or live-provider verification. The follow-up live camera observations are documented separately; the full controlled gesture sequence and a live Claude response still require completion. Real spoken directional commands were transcribed and executed during the follow-up. Automated fixtures do not establish human gesture accuracy.
 
 ## Remaining boundaries
 

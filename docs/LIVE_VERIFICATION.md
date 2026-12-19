@@ -1,0 +1,42 @@
+# Live-device verification — December 18, 2026
+
+These observations came from the installed Chrome browser on the user's MacBook Air, using its physical camera. They are separate from Playwright's synthetic camera fixtures. No webcam images or audio were added to the repository.
+
+## Physical hand: partial pass
+
+- Accepted Chrome's one-time camera permission for `http://127.0.0.1:5173`.
+- Observed live camera video with actual human hand landmarks and connecting lines.
+- Observed primary-hand label `Right`, `handDetected`, and `FIST` and `PINCH` transitions in the live SDK console.
+- At 16:22:51 local time, the gesture path selected `cylinder-1`; no mouse object-selection action had been performed by the agent.
+- Consecutive gesture-driven `update` operations moved the cylinder from `[2, 0.75, 0]` to `[2.289064182991156, 0.45188503640751243, -0.03933394275779989]` by 16:22:53. Its inspector displayed `[2.29, 0.45, -0.04]`.
+- Further live pinch movement selected and moved `cube-1` and then `cylinder-1` around 16:23:29–32.
+- Observed inference round-trip samples of 32, 33 and 47 ms in the UI. These isolated samples are not a performance distribution. Displayed confidence is heuristic, not calibrated accuracy.
+- Disabled the camera after the check; UI returned to Enable camera and emitted `handLost` at 16:23:48.
+
+This establishes real camera capture, visible landmarks, primary handedness reporting, pinch recognition, ray selection, gesture-driven object movement and explicit camera stop. Open-palm release, all swipe directions, lighting robustness, hand identity changes, and disconnect recovery have not yet been verified with a controlled physical sequence. No broad gesture-accuracy claim is made.
+
+## Real speech: pass for directional commands
+
+Accepted Chrome's one-time microphone permission and observed real browser recognition in the installed Chrome session, without a recognition mock or injected transcripts.
+
+- At 16:24:30–31, observed interim transcripts progressing through “Move”, “Move it”, and “Move it up”, followed by a finalized `voiceTranscript` for “Move it up”.
+- At 16:24:31, the SDK interpreted and completed `move` on `sphere-1` with delta `[0, 1, 0]`; the UI reported one operation completed.
+- At 16:24:33, finalized “Move it down” produced and completed delta `[0, -1, 0]` on `sphere-1`.
+- At 16:24:36, finalized “Move it right” produced and completed delta `[1, 0, 0]` on `sphere-1`.
+- An earlier “Move it left” completed delta `[-1, 0, 0]` at 16:24:25.
+- The unsupported spoken phrase “Why are you not moving” returned a clarification with no operations rather than silently mutating the scene.
+- Stopped listening after observing these results; the UI returned to Start listening. Camera was also disabled.
+
+This establishes physical microphone access, actual interim/final speech recognition, reference resolution, safe unsupported-language handling and speech-to-SDK scene actions. It does not establish accuracy across speakers, languages, noisy environments or all commands. Recognition used the local intent engine after transcription, not Claude. No audio recording or webcam image was retained.
+
+## Live Claude: blocked by missing credential
+
+The running API health endpoint reports `claudeConfigured: false`. The backend environment file does not exist, and the current process has no Anthropic key. No live provider result is claimed.
+
+`scripts/verify-live-claude.mjs` is an explicit live integration check. It calls the actual backend without accepting local fallback, validates the returned Claude intent, executes it through the built SDK and asserts the resulting cube color and position. It writes `docs/live-claude-result.json` only after those assertions pass. Until a key is configured and the backend restarted, it exits with a clear blocked status and makes no provider request.
+
+```sh
+# Configure ANTHROPIC_API_KEY in apps/api/.env locally; do not paste it in chat.
+# Restart pnpm dev:api, then:
+node scripts/verify-live-claude.mjs
+```
