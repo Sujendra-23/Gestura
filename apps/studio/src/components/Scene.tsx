@@ -2,6 +2,7 @@ import {
   Suspense,
   useEffect,
   useRef,
+  useMemo,
   useState,
   type MutableRefObject,
 } from "react";
@@ -11,14 +12,49 @@ import {
   Grid,
   OrbitControls,
   TransformControls,
-  Html,
 } from "@react-three/drei";
-import { Mesh, type Object3D } from "three";
+import { CanvasTexture, Mesh } from "three";
+import { XR, XROrigin, useXR } from "@react-three/xr";
+import { getXRStore, isXREmulated } from "../services/xr";
 import { SpatialInteraction } from "@gestura/three-adapter";
 import { type GestureEvent, type SceneObject, type Vec3 } from "@gestura/sdk";
 import { getScene, perform, sdk, useScene, log } from "../state/studio";
 export interface GestureBridge {
   current: GestureEvent | null;
+}
+function ObjectLabel({
+  object,
+  selected,
+}: {
+  object: SceneObject;
+  selected: boolean;
+}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 384;
+    canvas.height = 64;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = selected ? "#a7c8ae" : "#222a25";
+    context.fillRect(0, 0, 384, 64);
+    context.fillStyle = selected ? "#17251b" : "#c4d7c9";
+    context.font = "28px monospace";
+    context.textAlign = "center";
+    context.fillText(object.name, 192, 42);
+    return new CanvasTexture(canvas);
+  }, [object.name, selected]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <sprite
+      position={[
+        object.position[0],
+        object.position[1] + object.scale[1] * 1.1,
+        object.position[2],
+      ]}
+      scale={[1, 0.167, 1]}
+    >
+      <spriteMaterial map={texture} depthTest={false} />
+    </sprite>
+  );
 }
 function Shape({
   object,
@@ -58,20 +94,7 @@ function Shape({
         />
         {selected && <Edges color="#d6edda" lineWidth={1.5} />}
       </mesh>
-      <Html
-        position={[
-          object.position[0],
-          object.position[1] + object.scale[1] * 1.1,
-          object.position[2],
-        ]}
-        center
-        zIndexRange={[10, 0]}
-        style={{ pointerEvents: "none" }}
-      >
-        <span className={`object-label ${selected ? "active" : ""}`}>
-          {object.name}
-        </span>
-      </Html>
+      <ObjectLabel object={object} selected={selected} />
     </group>
   );
 }
@@ -84,17 +107,36 @@ function World({
 }) {
   const scene = useScene();
   const { camera, gl } = useThree();
+  const immersive = useXR((state) => Boolean(state.session));
+  const xrFrames = useRef(0);
+  useFrame((_state, _delta, frame) => {
+    if (!immersive) {
+      xrFrames.current = 0;
+      gl.domElement.dataset.xrFrames = "0";
+      return;
+    }
+    if (frame && ++xrFrames.current === 2) {
+      gl.domElement.dataset.xrFrames = "2";
+      const space = gl.xr.getReferenceSpace();
+      log("xrRendering", {
+        frames: 2,
+        views: space ? frame.getViewerPose(space)?.views.length : 0,
+        emulated: isXREmulated(),
+      });
+    }
+  });
   const meshes = useRef(new Map<string, Mesh>());
   const spatial = useRef(new SpatialInteraction());
   const dragging = useRef<string | null>(null);
   const last = useRef<GestureEvent | null>(null);
-  const [selectedMesh, setSelectedMesh] = useState<Object3D | null>(null);
+  const [selectedMesh, setSelectedMesh] = useState<Mesh | null>(null);
   useEffect(() => {
     setSelectedMesh(
       scene.selectedId ? (meshes.current.get(scene.selectedId) ?? null) : null,
     );
   }, [scene.selectedId, scene.objects]);
   useFrame(() => {
+    if (immersive) return;
     const event = bridge.current;
     if (!event || event === last.current) return;
     last.current = event;
@@ -216,14 +258,16 @@ function World({
           }}
         />
       ))}
+      {immersive && <XROrigin position={[0, 0, 5]} />}
       <OrbitControls
+        enabled={!immersive}
         makeDefault
         minDistance={3}
         maxDistance={30}
         maxPolarAngle={Math.PI / 2 - 0.02}
         target={[0, 0.4, 0]}
       />
-      {selectedMesh && tool !== "select" && (
+      {!immersive && selectedMesh && tool !== "select" && (
         <TransformControls
           object={selectedMesh}
           mode={tool}
@@ -284,7 +328,9 @@ export function Scene({
             </div>
           }
         >
-          <World bridge={bridge} tool={tool} />
+          <XR store={getXRStore()}>
+            <World bridge={bridge} tool={tool} />
+          </XR>
         </Canvas>
       </Suspense>
     </div>

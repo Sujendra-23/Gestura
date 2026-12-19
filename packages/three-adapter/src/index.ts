@@ -1,11 +1,5 @@
-import {
-  Plane,
-  Raycaster,
-  Vector2,
-  Vector3,
-  type Camera,
-  type Object3D,
-} from "three";
+import { Plane, Raycaster, Vector2, Vector3, type Camera } from "three";
+import type { Object3D } from "three/src/core/Object3D.js";
 import type { SceneAdapter, SceneState, Vec3 } from "@gestura/sdk";
 /** The host owns meshes and disposal. This adapter synchronizes logical state. */
 export class ThreeSceneAdapter implements SceneAdapter {

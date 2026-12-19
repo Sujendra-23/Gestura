@@ -29,6 +29,8 @@ import { Scene } from "./components/Scene";
 import { InputPanel } from "./components/InputPanel";
 import { Inspector } from "./components/Inspector";
 import { Console } from "./components/Console";
+import { DeviceChecks } from "./components/DeviceChecks";
+import { XRControls } from "./components/XRControls";
 import { sdk, perform, interpret, useScene, exportScene } from "./state/studio";
 export default function App() {
   const scene = useScene(),
@@ -160,7 +162,7 @@ export default function App() {
         .then((s) =>
           setXR(
             s
-              ? "WebXR hardware detected. Immersive rendering is planned for a future release."
+              ? "WebXR hardware detected. Use Enter VR above the workspace to start immersive rendering."
               : "No immersive headset detected. Browser studio is ready.",
           ),
         )
@@ -256,6 +258,10 @@ export default function App() {
         <button className="secondary-button" onClick={download}>
           <Download size={14} /> Export scene
         </button>
+      </div>
+      <div className="workspace-extras">
+        <XRControls />
+        <DeviceChecks />
       </div>
       <main className="workspace">
         <InputPanel bridge={bridge} onVoice={(text) => void run(text)} />
@@ -380,7 +386,11 @@ export default function App() {
                 </select>
               </label>
             </form>
-            <p className="command-feedback" role="status">
+            <p
+              className="command-feedback"
+              role="status"
+              aria-label="Command status"
+            >
               {busy ? "Interpreting your command…" : feedback}
             </p>
             <div className="suggestions">

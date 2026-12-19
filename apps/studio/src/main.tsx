@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { initializeXRTestRuntime } from "./services/xr";
 import "./styles/studio.css";
 class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -22,8 +23,15 @@ class ErrorBoundary extends Component<
     );
   }
 }
-createRoot(document.getElementById("root")!).render(
-  <ErrorBoundary>
-    <App />
-  </ErrorBoundary>,
-);
+async function bootstrap() {
+  await initializeXRTestRuntime();
+  createRoot(document.getElementById("root")!).render(
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>,
+  );
+}
+void bootstrap().catch((error) => {
+  document.getElementById("root")!.textContent =
+    error instanceof Error ? error.message : "Studio initialization failed";
+});

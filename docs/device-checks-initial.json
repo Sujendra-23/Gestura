@@ -1,0 +1,28 @@
+{
+  "kind": "guided-live-device-checks",
+  "capturedAt": "2026-12-19T01:00:52.504Z",
+  "source": "user-operated camera; lighting labels self-reported",
+  "criteria": "Gesture transitions must be followed by matching SDK actions; lighting ≥20 samples and ≥80% recognized frames over 8s. No lux/accuracy benchmark.",
+  "results": [
+    {
+      "id": "palm",
+      "status": "passed",
+      "observedAt": "2026-12-19T00:59:07.356Z",
+      "frames": 43,
+      "recognizedFrames": 43,
+      "trackingFraction": 1,
+      "elapsedMs": 2838,
+      "note": "Observed OPEN_PALM followed by the expected SDK scene action."
+    },
+    {
+      "id": "swipe-left",
+      "status": "failed",
+      "observedAt": "2026-12-19T01:00:31.387Z",
+      "frames": 292,
+      "recognizedFrames": 264,
+      "trackingFraction": 0.904,
+      "elapsedMs": 20002,
+      "note": "No matching gesture plus scene action observed within 20 seconds (292 frames)."
+    }
+  ]
+}

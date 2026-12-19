@@ -21,7 +21,6 @@ function hand(open: number[] = [8, 12, 16, 20]): Landmark[] {
 }
 describe("synthetic landmarks, not camera hardware", () => {
   it.each([
-    ["OPEN_PALM", [8, 12, 16, 20]],
     ["POINT", [8]],
     ["FIST", []],
   ] as const)("detects %s after debounce", (gesture, fingers) => {
@@ -39,7 +38,8 @@ describe("synthetic landmarks, not camera hardware", () => {
     expect(d.update(p, 140).gesture).toBe("PINCH");
     p[4].x = p[8].x + 0.2;
     d.update(p, 210);
-    expect(d.update(p, 280).gesture).toBe("OPEN_PALM");
+    expect(d.update(p, 280).gesture).not.toBe("PINCH");
+    expect(d.update(p, 490).gesture).toBe("OPEN_PALM");
   });
   it("detects swipes from temporal movement in mirrored coordinates", () => {
     const d = new GestureClassifier();
@@ -50,6 +50,48 @@ describe("synthetic landmarks, not camera hardware", () => {
       if (i === 3) expect(r.gesture).toBe("SWIPE_RIGHT");
     }
   });
+
+  it("requires a stable open-palm dwell rather than deselecting during a swipe", () => {
+    const detector = new GestureClassifier();
+    expect(detector.update(hand(), 0).gesture).toBe("NONE");
+    expect(detector.update(hand(), 70).gesture).toBe("NONE");
+    detector.update(hand(), 140);
+    expect(detector.update(hand(), 280)).toMatchObject({
+      gesture: "OPEN_PALM",
+      phase: "start",
+    });
+  });
+  it.each([
+    ["SWIPE_LEFT", 1, 0],
+    ["SWIPE_RIGHT", -1, 0],
+    ["SWIPE_UP", 0, -1],
+    ["SWIPE_DOWN", 0, 1],
+  ] as const)(
+    "recognizes natural %s trajectories before palm release",
+    (gesture, x, y) => {
+      const detector = new GestureClassifier();
+      let result = detector.update(hand(), 0);
+      for (let i = 1; i <= 4; i++) {
+        const points = hand();
+        points.forEach((p) => {
+          p.x += x * i * 0.04;
+          p.y += y * i * 0.04;
+        });
+        result = detector.update(points, i * 70);
+        if (i < 4) expect(result.gesture).not.toBe("OPEN_PALM");
+      }
+      expect(result.gesture).toBe(gesture);
+    },
+  );
+  it("rejects small jitter and slow drift as a swipe", () => {
+    const detector = new GestureClassifier();
+    for (let i = 0; i < 20; i++) {
+      const points = hand();
+      points.forEach((p) => (p.x += (i % 2) * 0.01 + i * 0.003));
+      expect(detector.update(points, i * 80).gesture).not.toMatch(/^SWIPE/);
+    }
+  });
+
   it("emits hand-lost release and clears pinch", () => {
     const d = new GestureClassifier(),
       p = hand();

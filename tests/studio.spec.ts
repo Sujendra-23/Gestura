@@ -13,9 +13,9 @@ test("studio renders and edits a scene without credentials", async ({
   const command = page.getByRole("textbox", { name: "Command", exact: true });
   await command.fill("move it left and make it twice as big");
   await page.getByRole("button", { name: "Run command" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "2 operations completed",
-  );
+  await expect(
+    page.getByRole("status", { name: "Command status" }),
+  ).toContainText("2 operations completed");
   await expect(
     page.getByRole("spinbutton", { name: "position X", exact: true }),
   ).toHaveValue("-3");
@@ -69,7 +69,9 @@ test("provider errors fall back locally and ambiguity does not mutate", async ({
   await page.getByRole("button", { name: "Select (V)", exact: true }).click();
   await command.fill("fly to the moon");
   await command.press("Enter");
-  await expect(page.getByRole("status")).toContainText("couldn't interpret");
+  await expect(
+    page.getByRole("status", { name: "Command status" }),
+  ).toContainText("couldn't interpret");
 });
 test("denied camera permissions show a usable error; mobile stays within viewport", async ({
   page,
@@ -146,9 +148,42 @@ test("OpenAI result is validated, executed and labeled accurately", async ({
   await command.fill("paint the cube the color of a clear sky");
   await command.press("Enter");
   await expect(page.getByText("OpenAI engine", { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("1 operation completed");
+  await expect(
+    page.getByRole("status", { name: "Command status" }),
+  ).toContainText("1 operation completed");
   await page.getByRole("button", { name: "Cube 01", exact: true }).click();
   await expect(page.getByLabel("Object color", { exact: true })).toHaveValue(
     "#739bc9",
   );
+});
+test("XR enters a stereo emulated session, renders frames and exits cleanly", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/?xr=emulated");
+  await expect(
+    page.getByRole("button", { name: "Enter VR (emulated)", exact: true }),
+  ).toBeEnabled({ timeout: 30000 });
+  await page
+    .getByRole("button", { name: "Enter VR (emulated)", exact: true })
+    .click();
+  await expect(page.getByRole("status", { name: "XR status" })).toContainText(
+    "XR session active",
+  );
+  await expect(page.locator('canvas[data-xr-frames="2"]')).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(page.getByRole("log", { name: "SDK events" })).toContainText(
+    "xrRendering",
+  );
+  await expect(page.getByRole("log", { name: "SDK events" })).toContainText(
+    '"views":2',
+  );
+  await page.screenshot({ path: "docs/xr-emulated.png", fullPage: true });
+  await page.getByRole("button", { name: "Exit VR", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Enter VR (emulated)", exact: true }),
+  ).toBeEnabled();
+  expect(errors).toEqual([]);
 });

@@ -45,6 +45,7 @@ export class GestureClassifier {
   private current: Gesture = "NONE";
   private candidate: Gesture = "NONE";
   private frames = 0;
+  private candidateSince = 0;
   private trail: { x: number; y: number; t: number }[] = [];
   private swipeAt = -Infinity;
   update(points: Landmark[], timestamp: number): Classification {
@@ -68,17 +69,25 @@ export class GestureClassifier {
             : "NONE";
     const position = { x: 1 - points[8].x, y: points[8].y };
     this.trail.push({ x: 1 - points[0].x, y: points[0].y, t: timestamp });
-    this.trail = this.trail.filter((p) => timestamp - p.t < 280);
+    this.trail = this.trail.filter((p) => timestamp - p.t <= 400);
     const first = this.trail[0],
       last = this.trail[this.trail.length - 1];
+    const dx = last.x - first.x,
+      dy = last.y - first.y;
+    const travel = Math.max(Math.abs(dx), Math.abs(dy));
+    // An open hand in transit is not an intentional stationary release.
+    if (gesture === "OPEN_PALM" && travel > 0.04) gesture = "NONE";
     if (
       !this.pinched &&
       timestamp - this.swipeAt > 650 &&
       last.t - first.t > 100
     ) {
-      const dx = last.x - first.x,
-        dy = last.y - first.y;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) > 0.22) {
+      if (
+        travel >= 0.14 &&
+        travel / ((last.t - first.t) / 1000) >= 0.35 &&
+        Math.max(Math.abs(dx), Math.abs(dy)) >=
+          Math.min(Math.abs(dx), Math.abs(dy)) * 1.15
+      ) {
         gesture =
           Math.abs(dx) > Math.abs(dy)
             ? dx > 0
@@ -95,9 +104,17 @@ export class GestureClassifier {
     else {
       this.candidate = gesture;
       this.frames = 1;
+      this.candidateSince = timestamp;
     }
     const previous = this.current;
-    if (this.frames >= 2 || gesture.startsWith("SWIPE")) this.current = gesture;
+    if (
+      (this.frames >= 2 &&
+        (gesture !== "OPEN_PALM" || timestamp - this.candidateSince >= 250)) ||
+      gesture.startsWith("SWIPE")
+    )
+      this.current = gesture;
+    else if (this.current === "PINCH" && !this.pinched && this.frames >= 2)
+      this.current = "NONE";
     return {
       gesture: this.current,
       confidence:
@@ -112,6 +129,7 @@ export class GestureClassifier {
     this.current = "NONE";
     this.candidate = "NONE";
     this.frames = 0;
+    this.candidateSince = 0;
     this.pinched = false;
     this.trail = [];
     return {
