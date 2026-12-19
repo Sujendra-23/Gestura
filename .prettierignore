@@ -1,0 +1,11 @@
+node_modules
+dist
+**/dist
+**/public
+.venv
+**/.venv
+.rocketride
+.claude
+pnpm-lock.yaml
+playwright-report
+test-results

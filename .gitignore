@@ -1,0 +1,17 @@
+.rocketride/
+.env
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+.env.*
+!.env.example
+!**/.env.example
+apps/studio/public/models/*.task
+apps/studio/public/wasm/
+playwright-report/
+test-results/
+
+.DS_Store

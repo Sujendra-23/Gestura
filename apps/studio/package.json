@@ -1,0 +1,25 @@
+{
+  "name": "@gestura/studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.181.0",
+    "@react-three/fiber": "^9.4.0",
+    "@react-three/drei": "^10.7.0",
+    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
+    "lucide-react": "^0.468.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "@gestura/sdk": "workspace:*",
+    "@gestura/vision-mediapipe": "workspace:*",
+    "@gestura/voice-web": "workspace:*",
+    "@gestura/three-adapter": "workspace:*"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-12-19T00:01:37.296Z",
+  "environment": "Production Vite preview, headless Chromium, SwiftShader software WebGL, synthetic browser camera; no physical hand",
+  "sampleFrames": 119,
+  "meanFrameIntervalMs": 24.509243697478993,
+  "p95FrameIntervalMs": 50,
+  "lastVisibleInferenceRoundTrip": "93 ms",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+  "url": "http://127.0.0.1:4173/",
+  "pageErrors": []
+}
