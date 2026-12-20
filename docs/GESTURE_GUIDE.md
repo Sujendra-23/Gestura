@@ -17,3 +17,5 @@ Extended fingers use fingertip-to-wrist distance >1.3× joint-to-wrist distance.
 Points use exponential smoothing (60% new sample). A lost hand clears pinch and trajectory, emits a release/lost event and stops dragging. Camera disconnection, denied access, model failures and unsupported contexts show errors; typed commands continue to work. Disable camera to stop tracks and terminate the worker.
 
 Tests under `packages/vision-mediapipe/tests` use synthetic landmark fixtures. The Playwright test loads the actual model and processes browser-generated synthetic video; it does not demonstrate human gesture accuracy. Physical hand tracking and camera ergonomics require the manual checklist in the engineering report.
+
+Use the sidebar **Gesture mode** selector to choose **Grab & release** (pinch dragging and palm release) or **Swipe rotation** (preserves selection while the hand is open; swipes rotate). The guided checker sets this mode for each trial. This prevents a palm shown while preparing a swipe from silently deselecting its target.

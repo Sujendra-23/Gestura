@@ -121,3 +121,21 @@ export async function interpret(
 export function exportScene(): SceneState {
   return structuredClone(scene);
 }
+
+let gestureMode: import("../services/gesture-actions").GestureMode = "grab";
+const modeListeners = new Set<() => void>();
+export function setGestureMode(
+  mode: import("../services/gesture-actions").GestureMode,
+) {
+  gestureMode = mode;
+  modeListeners.forEach((fn) => fn());
+  log("interactionMode", { mode });
+}
+export const useGestureMode = () =>
+  useSyncExternalStore(
+    (fn) => {
+      modeListeners.add(fn);
+      return () => modeListeners.delete(fn);
+    },
+    () => gestureMode,
+  );

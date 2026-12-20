@@ -36,7 +36,7 @@ The backend loads only `apps/api/.env`, never the pre-existing root `.env`. `OPE
 - Press `/` to focus the command box. Try **Create three cubes in a row**, **Select the first cube**, then **Move it left and make it twice as big**.
 - Other commands: **Create a red sphere**, **Move it forward**, **Reduce its size**, **Rotate it 45 degrees**, **Change its color to blue**, **Duplicate this object**, **Delete this object**, **Reset the scene**.
 - Delete and reset always open a confirmation dialog. ⌘/Ctrl Z undoes; Shift ⌘/Ctrl Z redoes. Export scene downloads JSON. Scene/history are session-only.
-- Enable camera deliberately. Point to aim, pinch and hold to select and drag, open your palm to deselect, and swipe to rotate a selected object. Keep your primary hand visible, facing the camera, in even lighting. The live preview shows all detected hands with landmark overlays.
+- Enable camera deliberately. In **Grab & release** mode, point to aim, pinch and hold to select and drag, and open your palm to deselect. Choose **Swipe rotation** to keep an object selected while moving an open hand to rotate it. Keep your primary hand visible, facing the camera, in even lighting. The live preview shows all detected hands with landmark overlays.
 - Start listening to use browser speech recognition. Grant microphone access if asked. Browser/vendor support varies and recognition may use a remote browser-vendor service. Typed commands are always available.
 - The Device checks panel offers guided open-palm, swipe and lighting trials with explicit pass/fail/not-run results; see [device-check guide](docs/DEVICE_CHECKS.md).
 - The developer console shows real session SDK events with expandable JSON. Its SDK tab and the top navigation offer quick documentation.

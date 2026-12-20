@@ -14,7 +14,7 @@ import {
 } from "@gestura/vision-mediapipe";
 import { WebVoice } from "@gestura/voice-web";
 import type { GestureEvent } from "@gestura/sdk";
-import { sdk, log } from "../state/studio";
+import { sdk, log, useGestureMode, setGestureMode } from "../state/studio";
 export function InputPanel({
   bridge,
   onVoice,
@@ -22,6 +22,7 @@ export function InputPanel({
   bridge: MutableRefObject<GestureEvent | null>;
   onVoice: (text: string) => void;
 }) {
+  const gestureMode = useGestureMode();
   const video = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     tracker = useRef(new HandTracker()),
@@ -167,6 +168,17 @@ export function InputPanel({
         {camera ? "Disable camera" : "Enable camera"}
         <ArrowUpRight size={14} />
       </button>
+      <label className="gesture-mode-label">
+        Gesture mode
+        <select
+          aria-label="Gesture mode"
+          value={gestureMode}
+          onChange={(e) => setGestureMode(e.target.value as "grab" | "swipe")}
+        >
+          <option value="grab">Grab &amp; release</option>
+          <option value="swipe">Swipe rotation</option>
+        </select>
+      </label>
       <div className="tracking-stats">
         <div>
           <span>Gesture</span>

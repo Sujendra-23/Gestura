@@ -18,7 +18,15 @@ import { XR, XROrigin, useXR } from "@react-three/xr";
 import { getXRStore, isXREmulated } from "../services/xr";
 import { SpatialInteraction } from "@gestura/three-adapter";
 import { type GestureEvent, type SceneObject, type Vec3 } from "@gestura/sdk";
-import { getScene, perform, sdk, useScene, log } from "../state/studio";
+import { gestureAction } from "../services/gesture-actions";
+import {
+  getScene,
+  perform,
+  sdk,
+  useScene,
+  log,
+  useGestureMode,
+} from "../state/studio";
 export interface GestureBridge {
   current: GestureEvent | null;
 }
@@ -106,6 +114,7 @@ function World({
   tool: "translate" | "rotate" | "scale" | "select";
 }) {
   const scene = useScene();
+  const gestureMode = useGestureMode();
   const { camera, gl } = useThree();
   const immersive = useXR((state) => Boolean(state.session));
   const xrFrames = useRef(0);
@@ -149,7 +158,7 @@ function World({
       event.confidence,
       event.timestamp,
     );
-    if (event.gesture === "PINCH") {
+    if (gestureMode === "grab" && event.gesture === "PINCH") {
       if (!dragging.current && hit) {
         dragging.current = hit.name;
         spatial.current.begin(x, y, camera, hit);
@@ -177,25 +186,12 @@ function World({
     } else {
       dragging.current = null;
       spatial.current.end();
-      if (event.gesture === "OPEN_PALM" && event.phase === "start")
-        void perform([{ type: "select", targetId: null }]);
-      if (
-        event.gesture.startsWith("SWIPE") &&
-        event.phase === "start" &&
-        getScene().selectedId
-      ) {
-        const delta: Vec3 =
-          event.gesture === "SWIPE_LEFT"
-            ? [0, -Math.PI / 4, 0]
-            : event.gesture === "SWIPE_RIGHT"
-              ? [0, Math.PI / 4, 0]
-              : event.gesture === "SWIPE_UP"
-                ? [-Math.PI / 4, 0, 0]
-                : [Math.PI / 4, 0, 0];
-        void perform([
-          { type: "rotate", targetId: getScene().selectedId!, delta },
-        ]);
-      }
+      const operation = gestureAction(
+        event,
+        getScene().selectedId,
+        gestureMode,
+      );
+      if (operation) void perform([operation]);
     }
   });
   useEffect(() => {

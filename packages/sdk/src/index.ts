@@ -14,6 +14,7 @@ export interface GestureEvent {
   confidence: number;
   timestamp: number;
   position: { x: number; y: number };
+  motion?: { travel: number; speed: number; pinched: boolean };
   phase: "start" | "hold" | "end";
   handedness?: string;
 }

@@ -1623,3 +1623,18 @@ h1 {
   flex-shrink: 0;
   font-size: 10px;
 }
+.gesture-mode-label {
+  display: grid;
+  gap: 6px;
+  font-size: 10px;
+  color: #a9bbb0;
+  margin-top: 15px;
+}
+.gesture-mode-label select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #42564a;
+  border-radius: 4px;
+  background: #202a24;
+  color: #d1e3d7;
+}

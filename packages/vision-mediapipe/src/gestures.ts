@@ -19,6 +19,7 @@ export interface Classification {
   phase: "start" | "hold" | "end";
   timestamp: number;
   position: { x: number; y: number };
+  motion?: { travel: number; speed: number; pinched: boolean };
 }
 const distance = (a: Landmark, b: Landmark) =>
   Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -122,6 +123,11 @@ export class GestureClassifier {
       phase: previous === this.current ? "hold" : "start",
       timestamp,
       position,
+      motion: {
+        travel,
+        speed: last.t > first.t ? travel / ((last.t - first.t) / 1000) : 0,
+        pinched: this.pinched,
+      },
     };
   }
   lost(timestamp: number): Classification {

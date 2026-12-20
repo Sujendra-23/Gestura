@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { GestureEvent, Operation } from "@gestura/sdk";
-import { sdk, perform, getScene } from "../state/studio";
+import { sdk, perform, getScene, setGestureMode } from "../state/studio";
 const steps = [
   {
     id: "palm",
@@ -13,7 +13,7 @@ const steps = [
     id: `swipe-${direction.toLowerCase()}`,
     title: `Swipe ${direction.toLowerCase()}`,
     gesture: `SWIPE_${direction}`,
-    instruction: `Keep fingers lightly curled. Press Start, then move your whole hand briskly ${direction.toLowerCase()} across the mirrored preview. Return slowly. The cube must rotate 45 degrees.`,
+    instruction: `Spread your fingers and keep your thumb out. Press Start, then move your whole hand briskly ${direction.toLowerCase()} across the mirrored preview. Return slowly. The cube must rotate 45 degrees.`,
   })),
   ...["typical", "brighter", "dimmer"].map((condition) => ({
     id: `lighting-${condition}`,
@@ -41,6 +41,9 @@ interface Capture {
   gestureAt: number;
   finished: boolean;
   observed: string[];
+  maxTravel: number;
+  maxSpeed: number;
+  lastDisplay: number;
 }
 export function DeviceChecks() {
   const [open, setOpen] = useState(false),
@@ -84,10 +87,16 @@ export function DeviceChecks() {
       if (event.confidence >= 0.7 && event.gesture !== "NONE") c.recognized++;
       if (event.phase === "start" && !c.observed.includes(event.gesture))
         c.observed.push(event.gesture);
-      if (event.phase === "start")
+      if (event.motion) {
+        c.maxTravel = Math.max(c.maxTravel, event.motion.travel);
+        c.maxSpeed = Math.max(c.maxSpeed, event.motion.speed);
+      }
+      if (event.phase === "start" || Date.now() - c.lastDisplay > 250) {
+        c.lastDisplay = Date.now();
         setProgress(
-          `Waiting for ${c.step.gesture} → scene action. Last pose: ${event.gesture}. Cube ${getScene().selectedId === "cube-1" ? "selected" : "not selected"}.`,
+          `Waiting for ${c.step.gesture} → scene action. Last pose: ${event.gesture}. Cube ${getScene().selectedId === "cube-1" ? "selected" : "not selected"}. ${event.motion ? `Wrist travel ${(event.motion.travel * 100).toFixed(0)}% (needs 14%); speed ${event.motion.speed.toFixed(2)} (needs 0.35). ${event.motion.pinched ? "Open your thumb and fingers: pinch blocks swipes." : ""}` : ""}`,
         );
+      }
       if (event.gesture === c.step.gesture && event.phase === "start") {
         c.sawGesture = true;
         c.gestureAt = Date.now();
@@ -131,6 +140,7 @@ export function DeviceChecks() {
       setProgress("Create or reset a cube-1 before testing.");
       return;
     }
+    setGestureMode(step.gesture.startsWith("SWIPE_") ? "swipe" : "grab");
     await perform([{ type: "select", targetId: "cube-1" }]);
     capture.current = {
       step,
@@ -141,6 +151,9 @@ export function DeviceChecks() {
       gestureAt: 0,
       finished: false,
       observed: [],
+      maxTravel: 0,
+      maxSpeed: 0,
+      lastDisplay: 0,
     };
     setActive(step.id);
     setProgress(step.instruction);
@@ -157,7 +170,7 @@ export function DeviceChecks() {
         } else
           finish(
             false,
-            `No matching gesture plus scene action within 20 seconds (${c.frames} frames). Saw: ${c.observed.join(", ") || "no transitions"}. ${c.sawGesture ? "The requested gesture was recognized, but its scene action was missing." : "The requested gesture was not recognized."}`,
+            `No matching gesture plus scene action within 20 seconds (${c.frames} frames). Saw: ${c.observed.join(", ") || "no transitions"}. ${c.sawGesture ? "The requested gesture was recognized, but its scene action was missing." : "The requested gesture was not recognized."} Max wrist travel ${(c.maxTravel * 100).toFixed(0)}%, max speed ${c.maxSpeed.toFixed(2)}.`,
           );
       },
       step.gesture === "LIGHTING" ? 8000 : 20000,

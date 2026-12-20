@@ -11,6 +11,7 @@ export default ts.config(
       "playwright-report/**",
       "test-results/**",
       ".rocketride/**",
+      ".github/modernize/.runtime/**",
     ],
   },
   js.configs.recommended,

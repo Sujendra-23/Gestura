@@ -1,0 +1,28 @@
+{
+  "kind": "guided-live-device-checks",
+  "capturedAt": "2026-12-20T04:55:13.779Z",
+  "source": "user-operated camera; lighting labels self-reported",
+  "criteria": "Gesture transitions must be followed by matching SDK actions; lighting ≥20 samples and ≥80% recognized frames over 8s. No lux/accuracy benchmark.",
+  "results": [
+    {
+      "id": "palm",
+      "status": "passed",
+      "observedAt": "2026-12-20T04:49:44.947Z",
+      "frames": 24,
+      "recognizedFrames": 24,
+      "trackingFraction": 1,
+      "elapsedMs": 1606,
+      "note": "Observed OPEN_PALM followed by the expected SDK scene action."
+    },
+    {
+      "id": "swipe-left",
+      "status": "failed",
+      "observedAt": "2026-12-20T04:55:07.408Z",
+      "frames": 299,
+      "recognizedFrames": 195,
+      "trackingFraction": 0.652,
+      "elapsedMs": 20002,
+      "note": "No matching gesture plus scene action within 20 seconds (299 frames). Saw: NONE, OPEN_PALM, SWIPE_LEFT, SWIPE_RIGHT. The requested gesture was recognized, but its scene action was missing. Max wrist travel 19%, max speed 0.76."
+    }
+  ]
+}
